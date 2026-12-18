@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>디데이 계산기 · 100일 계산과 날짜 공유 | 몽글데이</title>
+<meta name="description" content="여행까지 남은 날, 첫날부터 100일과 200일을 바로 계산하고 친구에게 링크로 보내세요.">
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:36px 20px;max-width:470px;font:16px/1.55 system-ui;color:#342848;background:#faf8ff;text-align:center;word-break:keep-all}b{color:#7254bd}h1{font-size:25px}section{padding:24px 16px;border:1px solid #ebe5f5;border-radius:26px;background:white;box-shadow:0 12px 36px #593d9410}input,button,a{font:inherit;border-radius:15px;padding:12px;display:block;width:100%;border:0;text-decoration:none;cursor:pointer}input,button{background:#f2edff;color:#533395}input{text-align:center;margin:8px auto 18px;min-height:50px}strong{font-size:52px;display:block;color:#693dc1;letter-spacing:-2px}a{background:#6441b5;color:white;font-weight:bold}small{display:block;margin:10px;color:#756786}p{white-space:pre-line}
+</style>
+<b>☁︎ 몽글데이</b><h1>디데이 계산기</h1>
+<section><label>기준 날짜<input type="date" id="day" min="0001-01-01" max="9998-12-31"></label>
+<div aria-live="polite"><strong id="result"></strong><p id="info"></p></div>
+<button id="share">날짜 링크 공유하기</button><small id="status">링크에는 선택한 날짜만 담겨요.</small></section>
+<p>매일 홈 화면 위젯으로 확인하고 싶다면?</p><a href="https://apps.apple.com/kr/app/id6842438490">iPhone에서 몽글데이 무료로 받기</a>
+<script>
+const get=id=>document.getElementById(id),day=get('day'),ms=86400000
+const local=()=>{const d=new Date();return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())}
+const iso=t=>new Date(t).toISOString().slice(0,10)
+function draw(){
+ const t=day.valueAsNumber,n=(t-local())/ms,valid=day.value&&day.validity.valid
+ get('share').disabled=!valid
+ get('result').textContent=valid?(n>0?'D−'+n:n<0?'D+'+(-n):'D-Day'):''
+ get('info').textContent=valid?[(n>0?n+'일 남았어요':(1-n)+'일째예요'),'첫날을 1일로 셀 때',...[100,200].map(i=>i+'일  ·  '+iso(t+(i-1)*ms))].join('\n'):'날짜를 선택해 주세요'
+ get('status').textContent='링크에는 선택한 날짜만 담겨요.'
+}
+function init(){day.value=location.hash.slice(1);if(!day.value||!day.validity.valid)day.value=iso(local()+7*ms);draw()}
+init();window.onhashchange=init;day.oninput=draw;window.onpageshow=draw;window.onfocus=draw
+get('share').onclick=async()=>{
+ const url=location.href.split('#')[0]+'#'+day.value
+ try{if(navigator.share)return await navigator.share({text:day.value+'까지 며칠 남았을까? · 몽글데이',url})
+ await navigator.clipboard.writeText(url);get('status').textContent='링크를 복사했어요. 대화방에 붙여 넣으세요.'}
+ catch(e){if(e.name!=='AbortError')prompt('링크 복사',url)}
+}
+</script></html>
